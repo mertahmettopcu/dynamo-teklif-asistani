@@ -1,0 +1,1 @@
+# dynamo-teklif-asistani
