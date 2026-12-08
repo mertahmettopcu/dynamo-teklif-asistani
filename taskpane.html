@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamo Teklif Asistanı</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root{--ink:#16202b;--mute:#5d6875;--line:#dfe3e8;--bg:#f5f6f8;--card:#fff;--acc:#1f3a5f;--acc2:#e8eef6;--ok:#1d7a46;--okb:#e5f4ec;--warn:#9a6200;--warnb:#fdf3dc;--bad:#b3261e;--badb:#fbe9e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{background:var(--acc);color:#fff;padding:12px 14px}
+header h1{margin:0;font-size:15px;font-weight:600}
+header p{margin:2px 0 0;font-size:11.5px;opacity:.85}
+main{padding:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:.01em}
+.row{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.row span:first-child{color:var(--mute)}
+.row span:last-child{text-align:right;font-weight:500}
+select,input,textarea,button{font:inherit}
+select,input[type=text],input[type=password],input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:190px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical;color:var(--ink)}
+button{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 10px;cursor:pointer;font-weight:500}
+button.sec{background:#fff;color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:500}
+.p-ok{background:var(--okb);color:var(--ok)}.p-warn{background:var(--warnb);color:var(--warn)}.p-bad{background:var(--badb);color:var(--bad)}.p-info{background:var(--acc2);color:var(--acc)}
+.alert{padding:7px 9px;border-radius:6px;font-size:12px;margin-top:8px}
+.a-warn{background:var(--warnb);color:var(--warn)}.a-info{background:var(--acc2);color:var(--acc)}
+.mail-sub{font-weight:600;margin-bottom:2px}
+.mute{color:var(--mute);font-size:12px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{padding:5px 0;border-top:1px solid var(--line);font-size:12.5px}
+.tl li:first-child{border-top:0}
+.tl b{font-weight:600;color:var(--mute);font-size:11.5px;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:3px 2px;border-bottom:1px solid var(--line)}
+td{padding:4px 2px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.art{border-top:1px solid var(--line);padding:9px 0}
+.art:first-of-type{border-top:0;padding-top:2px}
+.art-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.art-h b{font-weight:600}
+.bar{position:relative;height:26px;margin:8px 0 4px}
+.bar .track{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f3c9c5 0,#f3c9c5 var(--f),#f8e6b9 var(--f),#f8e6b9 var(--h),#cde9d8 var(--h))}
+.bar .mk{position:absolute;top:4px;width:2px;height:18px;background:var(--mute)}
+.bar .mk.p{background:var(--acc);width:3px;top:2px;height:22px}
+.bar .lab{position:absolute;top:-2px;font-size:10px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.price-in{display:flex;align-items:center;gap:6px;margin-top:6px}
+.price-in input{width:86px}
+details summary{cursor:pointer;color:var(--mute);font-size:12px}
+.demo{background:var(--warnb);border:1px solid #f0d9a0}
+.toast{position:sticky;bottom:8px;margin:0 10px;background:var(--ink);color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dynamo Teklif Asistanı</h1>
+  <p>Demo · bütün müşteri ve fiyat verileri örnektir</p>
+</header>
+<main>
+  <section class="card demo" id="demoCard" hidden>
+    <h2>Outlook dışında açıldı: örnek e-posta seç</h2>
+    <select id="demoSel"></select>
+  </section>
+
+  <section class="card">
+    <h2>Gelen e-posta</h2>
+    <div class="mail-sub" id="mSub">Yükleniyor…</div>
+    <div class="mute" id="mFrom"></div>
+    <div id="mFound"></div>
+  </section>
+
+  <section class="card">
+    <h2>Müşteri</h2>
+    <select id="custSel" aria-label="Müşteri seç"></select>
+    <div id="custCard" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Son yazışmalar</h2>
+    <ul class="tl" id="corr"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Fiyat geçmişi (€/m)</h2>
+    <table><thead><tr><th>Artikel</th><th>Tarih</th><th class="n">Teklif</th><th class="n">Sipariş</th><th class="n">Metre</th></tr></thead><tbody id="hist"></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Bu teklif için fiyat önerisi</h2>
+    <div id="arts"></div>
+    <div class="legend"><span>Kırmızı: taban altı</span><span>Sarı: hedef altı</span><span>Yeşil: uygun</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Taslak cevap</h2>
+    <div class="row" style="align-items:center"><span>Dil</span>
+      <select id="lang" style="width:auto"><option value="en">İngilizce</option><option value="de">Almanca</option><option value="it">İtalyanca</option><option value="tr">Türkçe</option></select></div>
+    <textarea id="draft" style="margin-top:8px" aria-label="Taslak cevap"></textarea>
+    <div class="btns">
+      <button id="btnReply">Cevaba ekle</button>
+      <button class="sec" id="btnCopy">Kopyala</button>
+      <button class="sec" id="btnAI">Claude ile yaz</button>
+    </div>
+    <div class="mute" id="aiNote" style="margin-top:6px"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Claude ayarı (isteğe bağlı)</summary>
+      <p class="mute">Claude API anahtarını girersen taslak, e-postanın içeriğine göre yapay zekâ ile yazılır. Anahtar yalnızca bu tarayıcıda saklanır. Gerçek şirket kurulumunda anahtar sunucuda tutulacak.</p>
+      <label class="mute" for="apiKey">API anahtarı</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-...">
+      <label class="mute" for="model" style="display:block;margin-top:6px">Model</label>
+      <input type="text" id="model" value="claude-sonnet-5-5">
+      <div class="btns"><button class="sec" id="saveKey">Kaydet</button><button class="sec" id="clearKey">Sil</button></div>
+    </details>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ARTS={
+ 'DY-4120':{tr:'Stretch gabardin',en:'Stretch gabardine',de:'Stretch-Gabardine',it:'Gabardina stretch',komp:'98% CO 2% EA',gr:260,taban:3.90,hedef:4.60,tavan:5.20},
+ 'DY-3305':{tr:'Pamuk twill',en:'Cotton twill',de:'Baumwoll-Twill',it:'Twill di cotone',komp:'100% CO',gr:230,taban:3.40,hedef:3.95,tavan:4.50},
+ 'DY-5210':{tr:'Keten-pamuk kanvas',en:'Linen-cotton canvas',de:'Leinen-Baumwoll-Canvas',it:'Canvas lino-cotone',komp:'55% LI 45% CO',gr:280,taban:5.60,hedef:6.50,tavan:7.40},
+ 'DY-2280':{tr:'Saten chino',en:'Cotton sateen chino',de:'Baumwollsatin-Chino',it:'Raso chino di cotone',komp:'97% CO 3% EA',gr:300,taban:4.30,hedef:5.00,tavan:5.80}
+};
+const KMULT={K1:.95,K2:1,K3:1.08,K4:1.15};
+const CUSTS=[
+ {id:'nordwind',ad:'Nordwind Mode GmbH',keys:['nordwind'],ulke:'Almanya',seg:'A · Çekirdek hacim',k:'K2',grup:'Nordwind Group · 3 hesap',ajan:'Doğrudan',vade:'60 gün',dil:'en',kisi:'Anna Keller',stil:'Pantolon uzmanı',
+  yaz:[['18.11.2026','Giden','FW27 kartelası gönderildi; DY-4120 ve DY-3305 öne çıkarıldı.'],['02.10.2026','Gelen','DY-4120 lab dip onaylandı, renk 3 için küçük düzeltme istendi.'],['14.07.2026','Gelen','SS27 bütçesinin %5 düştüğünü, fiyat baskısı olacağını yazdı.']],
+  fiy:[['DY-4120','10.06.2026',4.75,4.55,12000],['DY-3305','10.06.2026',4.05,3.95,6000],['DY-4120','03.12.2025',4.60,4.50,9500]]},
+ {id:'casa',ad:'Casa Tessile Milano',keys:['casa tessile','tessile milano'],ulke:'İtalya',seg:'B · Değer geliştirme',k:'K3',grup:'—',ajan:'Studio Rossi Agency',vade:'90 gün',dil:'it',kisi:'Marco Bellini',stil:'Premium casual',
+  yaz:[['25.11.2026','Gelen','Ajans: SS27 için keten karışımlı kanvas arıyorlar, hedef fiyat paylaşacaklar.'],['09.09.2026','Giden','DY-5210 numunesi 3 renkte kargolandı.'],['20.05.2026','Gelen','Geçen sezon teslimatın 1 hafta geciktiğini hatırlattı.']],
+  fiy:[['DY-5210','28.05.2026',6.90,6.70,4000],['DY-2280','15.11.2025',5.40,5.25,3000]]},
+ {id:'brune',ad:'Maison Brune',keys:['maison brune'],ulke:'Fransa',seg:'C · Seçici premium',k:'K4',grup:'—',ajan:'Paris Textile Agents',vade:'60 gün',dil:'en',kisi:'Claire Dubois',stil:'Premium kadın',
+  yaz:[['30.11.2026','Gelen','DY-2280 için 4 yeni renk ve küçük miktar (1.500 m) sordu.'],['21.08.2026','Giden','Minimum sipariş renk başına 800 m olarak teyit edildi.'],['12.03.2026','Gelen','Kalite raporunda çekme değerinin sınırda olduğunu bildirdi.']],
+  fiy:[['DY-2280','02.04.2026',6.10,5.95,2400]]},
+ {id:'urban',ad:'Urban Basics Ltd',keys:['urban basics'],ulke:'Birleşik Krallık',seg:'A · Çekirdek hacim',k:'K1',grup:'Urban Group · 5 hesap',ajan:'Doğrudan',vade:'45 gün',dil:'en',kisi:'James Holt',stil:'Basic / yüksek hacim',
+  yaz:[['15.11.2026','Gelen','Grup satın alma, tüm markalar için tek fiyat listesi istedi.'],['01.09.2026','Giden','DY-3305 için 25.000 m sipariş teyidi gönderildi.'],['20.06.2026','Gelen','Rakip bir tedarikçinin 3,60 € teklif verdiğini söyledi.']],
+  fiy:[['DY-3305','01.09.2026',3.85,3.70,25000],['DY-3305','12.02.2026',3.90,3.80,18000]]}
+];
+const SAMPLES=[
+ {sub:'Nordwind – SS27 price request DY-4120 & DY-3305',from:'Anna Keller <anna.keller@ornek.de>',body:'Dear Dynamo team,\n\nfor our SS27 trouser programme we need prices for DY-4120 (approx. 8,000 m) and DY-3305 (approx. 5,000 m). Delivery in week 12.\nAs mentioned, our budget is under pressure this season, so please share your best price.\n\nBest regards,\nAnna Keller\nNordwind Mode GmbH'},
+ {sub:'Casa Tessile Milano – richiesta prezzo DY-5210',from:'Studio Rossi Agency <marco@ornek.it>',body:'Buongiorno,\n\nper conto di Casa Tessile Milano chiediamo il vostro miglior prezzo per DY-5210, 3.000 m in 3 colori. Il prezzo target del cliente è 5,90 €/m.\n\nCordiali saluti,\nMarco Bellini'},
+ {sub:'Maison Brune – new colours DY-2280',from:'Paris Textile Agents <claire@ornek.fr>',body:'Hello,\n\nMaison Brune would like DY-2280 in 4 new colours, about 1,500 m in total. Could you confirm price and minimum per colour?\n\nThank you,\nClaire Dubois'}
+];
+const L={
+ en:{hi:k=>`Dear ${k},`,ty:'Thank you for your enquiry. Please find our offer below:',f1:'Prices are in EUR per metre and valid for 30 days.',f2:'Delivery: approx. 6–7 weeks after lab dip approval. Minimum: 800 m per colour.',f3:'We look forward to your feedback.',sig:'Kind regards,\nDynamo Sales Team'},
+ de:{hi:k=>`Sehr geehrte/r ${k},`,ty:'vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen folgendes Angebot:',f1:'Preise in EUR pro Meter, gültig für 30 Tage.',f2:'Lieferung: ca. 6–7 Wochen nach Lab-Dip-Freigabe. Mindestmenge: 800 m pro Farbe.',f3:'Wir freuen uns auf Ihre Rückmeldung.',sig:'Mit freundlichen Grüßen\nDynamo Sales Team'},
+ it:{hi:k=>`Gentile ${k},`,ty:'grazie per la vostra richiesta. Di seguito la nostra offerta:',f1:'Prezzi in EUR al metro, validi 30 giorni.',f2:'Consegna: circa 6–7 settimane dopo l\'approvazione del lab dip. Minimo: 800 m per colore.',f3:'Restiamo in attesa di un vostro riscontro.',sig:'Cordiali saluti,\nDynamo Sales Team'},
+ tr:{hi:k=>`Sayın ${k},`,ty:'Talebiniz için teşekkür ederiz. Teklifimiz aşağıdadır:',f1:'Fiyatlar metre başına EUR olup 30 gün geçerlidir.',f2:'Teslimat: lab dip onayından sonra yaklaşık 6–7 hafta. Minimum: renk başına 800 m.',f3:'Geri dönüşünüzü bekleriz.',sig:'Saygılarımızla,\nDynamo Satış Ekibi'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v.toFixed(2).replace('.',',')+' €';
+const r05=v=>Math.round(v*20)/20;
+let inOutlook=false,mail={sub:'',from:'',body:''},cust=null,arts=[],target=null,prices={},edited=false;
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+function detect(){
+ const txt=(mail.sub+' '+mail.body+' '+mail.from).toLowerCase();
+ cust=CUSTS.find(c=>c.keys.some(k=>txt.includes(k)))||null;
+ arts=[...new Set((mail.sub+' '+mail.body).toUpperCase().match(/DY-\d{4}/g)||[])].filter(a=>ARTS[a]);
+ const m=(mail.sub+' '+mail.body).match(/(?:€\s*(\d+[.,]\d{1,2}))|(\d+[.,]\d{1,2})\s*(?:€|eur)/i);
+ target=m?parseFloat((m[1]||m[2]).replace(',','.')):null;
+}
+function band(code){const a=ARTS[code],k=KMULT[cust?cust.k:'K2'];return{taban:a.taban,hedef:r05(a.hedef*k),tavan:r05(a.tavan*k)}}
+function lastOrder(code){if(!cust)return null;const h=cust.fiy.filter(f=>f[0]===code);return h.length?h[0]:null}
+
+function renderMail(){
+ $('mSub').textContent=mail.sub||'(konu yok)';
+ $('mFrom').textContent=mail.from;
+ const bits=[];
+ bits.push(cust?`<span class="pill p-ok">Müşteri tanındı: ${esc(cust.ad)}</span>`:`<span class="pill p-warn">Müşteri tanınmadı, aşağıdan seç</span>`);
+ if(arts.length)bits.push(`<span class="pill p-info">Artikel: ${arts.map(esc).join(', ')}</span>`);
+ if(target)bits.push(`<span class="pill p-info">Müşteri hedef fiyatı: ${eur(target)}</span>`);
+ $('mFound').innerHTML='<div class="btns" style="gap:4px">'+bits.join('')+'</div>';
+}
+function renderCust(){
+ $('custSel').value=cust?cust.id:'';
+ if(!cust){$('custCard').innerHTML='';$('corr').innerHTML='<li class="mute">Müşteri seçilmedi.</li>';$('hist').innerHTML='';return}
+ const rows=[['Ülke',cust.ulke],['Segment',cust.seg],['Fiyat kategorisi',cust.k],['Stil',cust.stil],['Grup',cust.grup],['Ajans',cust.ajan],['Ödeme vadesi',cust.vade],['İlgili kişi',cust.kisi]];
+ let h=rows.map(r=>`<div class="row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');
+ if(/hesap/.test(cust.grup))h+=`<div class="alert a-warn">Bu müşteri bir gruba bağlı. Gruptaki diğer hesaplara verilen fiyatlar birbirini görebilir; teklifi grup fiyatlarıyla tutarlı tut.</div>`;
+ if(cust.ajan!=='Doğrudan')h+=`<div class="alert a-info">Yazışma ${esc(cust.ajan)} üzerinden yürüyor. Ajans fiyat belirleyemez; fiyatı satış ekibi onaylar.</div>`;
+ $('custCard').innerHTML=h;
+ $('corr').innerHTML=cust.yaz.map(y=>`<li><b>${esc(y[0])} · ${esc(y[1])}</b>${esc(y[2])}</li>`).join('');
+ $('hist').innerHTML=cust.fiy.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="n">${eur(f[2])}</td><td class="n">${eur(f[3])}</td><td class="n">${f[4].toLocaleString('tr-TR')}</td></tr>`).join('');
+}
+function status(code,p){
+ const b=band(code);
+ if(p<b.taban)return['p-bad','Taban altı · satış müdürü onayı gerekir'];
+ if(p<b.hedef)return['p-warn','Hedefin altında'];
+ return['p-ok','Uygun'];
+}
+function renderArts(){
+ const list=arts.length?arts:(cust&&cust.fiy.length?[cust.fiy[0][0]]:[]);
+ if(!list.length){$('arts').innerHTML='<div class="mute">E-postada artikel kodu bulunamadı.</div>';return}
+ $('arts').innerHTML=list.map(code=>{
+  const a=ARTS[code],b=band(code),lo=lastOrder(code);
+  if(prices[code]==null)prices[code]=Math.max(b.hedef,lo?r05(lo[3]):0);
+  const min=b.taban*0.9,max=b.tavan*1.05,pos=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+  const p=prices[code],[cls,txt]=status(code,p);
+  let mk=`<div class="mk" style="left:${pos(b.taban)}%"></div><div class="lab" style="left:${pos(b.taban)}%">taban</div>`+
+   `<div class="mk" style="left:${pos(b.hedef)}%"></div><div class="lab" style="left:${pos(b.hedef)}%">hedef</div>`+
+   (lo?`<div class="mk" style="left:${pos(lo[3])}%;background:#9aa4ae"></div>`:'')+
+   `<div class="mk p" style="left:${pos(p)}%"></div>`;
+  return `<div class="art"><div class="art-h"><b>${esc(code)} ${esc(a.tr)}</b><span class="mute">${esc(a.komp)} · ${a.gr} g/m²</span></div>
+  <div class="bar" style="--f:${pos(b.taban)}%;--h:${pos(b.hedef)}%"><div class="track"></div>${mk}</div>
+  <div class="row"><span>Taban / hedef / tavan</span><span>${eur(b.taban)} / ${eur(b.hedef)} / ${eur(b.tavan)}</span></div>
+  ${lo?`<div class="row"><span>Son sipariş (${esc(lo[1])})</span><span>${eur(lo[3])}</span></div>`:''}
+  ${target?`<div class="row"><span>Müşteri hedefi</span><span>${eur(target)}</span></div>`:''}
+  <div class="price-in"><label class="mute" for="p-${code}">Önerilen €/m</label><input type="number" step="0.05" min="0" id="p-${code}" data-code="${code}" value="${p.toFixed(2)}"><span class="pill ${cls}">${esc(txt)}</span></div>
+  </div>`}).join('');
+ document.querySelectorAll('#arts input').forEach(i=>i.addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(!isNaN(v)){prices[e.target.dataset.code]=v;edited=false;renderArts();renderDraft()}}));
+}
+function curArts(){return arts.length?arts:(cust&&cust.fiy.length?[cust.fiy[0][0]]:[])}
+function renderDraft(){
+ if(edited)return;
+ const lg=$('lang').value,t=L[lg],kisi=cust?cust.kisi:'Customer';
+ const lines=curArts().map(c=>{const a=ARTS[c];return `- ${c} ${a[lg]} (${a.komp}, ${a.gr} g/m²): ${eur(prices[c]??band(c).hedef)}/m`}).join('\n');
+ $('draft').value=`${t.hi(kisi)}\n\n${t.ty}\n\n${lines||'-'}\n\n${t.f1}\n${t.f2}\n\n${t.f3}\n\n${t.sig}`;
+}
+function all(){detect();prices={};edited=false;if(cust)$('lang').value=cust.dil;renderMail();renderCust();renderArts();renderDraft()}
+
+$('custSel').innerHTML='<option value="">— Müşteri seç —</option>'+CUSTS.map(c=>`<option value="${c.id}">${esc(c.ad)}</option>`).join('');
+$('custSel').addEventListener('change',e=>{cust=CUSTS.find(c=>c.id===e.target.value)||null;prices={};edited=false;if(cust)$('lang').value=cust.dil;renderMail();renderCust();renderArts();renderDraft()});
+$('lang').addEventListener('change',()=>{edited=false;renderDraft()});
+$('draft').addEventListener('input',()=>{edited=true});
+$('btnCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('draft').value);toast('Kopyalandı')}catch(e){$('draft').select();toast('Metni seçtim, Ctrl+C ile kopyala')}});
+$('btnReply').addEventListener('click',()=>{
+ const html=esc($('draft').value).replace(/\n/g,'<br>');
+ if(inOutlook){try{Office.context.mailbox.item.displayReplyForm(html)}catch(e){toast('Cevap penceresi açılamadı: '+e.message)}}
+ else toast('Bu düğme Outlook içinde cevap penceresini açar');
+});
+try{$('apiKey').value=localStorage.getItem('dyn_key')||'';const m=localStorage.getItem('dyn_model');if(m)$('model').value=m}catch(e){}
+$('saveKey').addEventListener('click',()=>{try{localStorage.setItem('dyn_key',$('apiKey').value.trim());localStorage.setItem('dyn_model',$('model').value.trim());toast('Kaydedildi')}catch(e){toast('Bu tarayıcı kaydetmeye izin vermedi')}});
+$('clearKey').addEventListener('click',()=>{try{localStorage.removeItem('dyn_key')}catch(e){}$('apiKey').value='';toast('Silindi')});
+$('btnAI').addEventListener('click',async()=>{
+ const key=$('apiKey').value.trim();
+ if(!key){$('aiNote').textContent='Önce aşağıdaki "Claude ayarı" bölümüne API anahtarını gir.';return}
+ const lg={en:'English',de:'German',it:'Italian',tr:'Turkish'}[$('lang').value];
+ const ctx={customer:cust,offer:curArts().map(c=>({code:c,name:ARTS[c].en,composition:ARTS[c].komp,weight_gsm:ARTS[c].gr,price_eur_per_m:prices[c]??band(c).hedef})),customer_target_price:target,terms:{validity:'30 days',delivery:'6-7 weeks after lab dip approval',moq:'800 m per colour'}};
+ const prompt=`You write replies for the sales team of Dynamo, a Turkish fabric mill. Write a reply in ${lg} to the email below.\nRules: use exactly the prices and terms in CONTEXT, never invent other numbers or promises. If the customer's target price is below our price, acknowledge it politely and explain value briefly without lowering the price. Keep it under 170 words, plain text, no subject line. Sign as "Dynamo Sales Team".\n\nEMAIL\nSubject: ${mail.sub}\nFrom: ${mail.from}\n${mail.body}\n\nCONTEXT\n${JSON.stringify(ctx)}`;
+ $('btnAI').disabled=true;$('aiNote').textContent='Claude yazıyor…';
+ try{
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:$('model').value.trim(),max_tokens:800,messages:[{role:'user',content:prompt}]})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error&&d.error.message||('HTTP '+r.status));
+  $('draft').value=(d.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n').trim();edited=true;
+  $('aiNote').textContent='Taslak Claude ile yazıldı. Göndermeden önce kontrol et.';
+ }catch(e){$('aiNote').textContent='Claude hatası: '+e.message}
+ finally{$('btnAI').disabled=false}
+});
+
+function startDemo(){
+ $('demoCard').hidden=false;
+ $('demoSel').innerHTML=SAMPLES.map((s,i)=>`<option value="${i}">${esc(s.sub)}</option>`).join('');
+ const go=()=>{mail={...SAMPLES[+$('demoSel').value]};all()};
+ $('demoSel').addEventListener('change',go);go();
+}
+function fromOutlook(){
+ const it=Office.context.mailbox.item;
+ if(!it){$('mSub').textContent='Bir e-posta seç';return}
+ mail.sub=it.subject||'';
+ mail.from=it.from?`${it.from.displayName||''} <${it.from.emailAddress||''}>`:'';
+ it.body.getAsync(Office.CoercionType.Text,res=>{mail.body=res.status===Office.AsyncResultStatus.Succeeded?res.value:'';all()});
+}
+let started=false;
+const fallback=setTimeout(()=>{if(!started){started=true;startDemo()}},2500);
+if(typeof Office!=='undefined'&&Office.onReady){
+ Office.onReady(info=>{if(started)return;started=true;clearTimeout(fallback);
+  if(info&&info.host===Office.HostType.Outlook){inOutlook=true;fromOutlook();
+   try{Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged,fromOutlook)}catch(e){}}
+  else startDemo()});
+}
+}
+</script>
+</body>
+</html>
